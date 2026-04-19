@@ -26,6 +26,7 @@ namespace EfCore2
         public DbSet<Registration> Registrations { get; set; }
         public DbSet<Badge> Badges { get; set; }
 
+        public DbSet<OrganizerEvents> OrganizerEvents { get; set; }
         #endregion
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

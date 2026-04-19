@@ -13,5 +13,9 @@ namespace EfCore2
         public Address Address { get; set; } = null!;
 
         public Badge? Badge { get; set; }
+
+        public ICollection<Registration> Registrations { get; set; }=new HashSet<Registration>();
+
+        public ICollection<Event> Event { get; set; } = new HashSet<Event>();
     }
 }

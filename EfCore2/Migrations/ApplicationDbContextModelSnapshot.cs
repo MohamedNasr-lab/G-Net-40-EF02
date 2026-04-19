@@ -22,6 +22,21 @@ namespace EfCore2.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("AttendeeEvent", b =>
+                {
+                    b.Property<int>("AttendeeId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("EventId")
+                        .HasColumnType("int");
+
+                    b.HasKey("AttendeeId", "EventId");
+
+                    b.HasIndex("EventId");
+
+                    b.ToTable("AttendeeEvent");
+                });
+
             modelBuilder.Entity("EfCore2.Attendee", b =>
                 {
                     b.Property<int>("Id")
@@ -94,6 +109,9 @@ namespace EfCore2.Migrations
                     b.Property<int>("MaxAttendees")
                         .HasColumnType("int");
 
+                    b.Property<int?>("ParentEventId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("StartDate")
                         .HasColumnType("datetime2");
 
@@ -102,6 +120,8 @@ namespace EfCore2.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("EventId");
+
+                    b.HasIndex("ParentEventId");
 
                     b.ToTable("Events");
                 });
@@ -125,6 +145,21 @@ namespace EfCore2.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Organizers");
+                });
+
+            modelBuilder.Entity("EfCore2.OrganizerEvents", b =>
+                {
+                    b.Property<int>("EventId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("OrganizerId")
+                        .HasColumnType("int");
+
+                    b.HasKey("EventId");
+
+                    b.HasIndex("OrganizerId");
+
+                    b.ToTable("OrganizerEvents");
                 });
 
             modelBuilder.Entity("EfCore2.OrganizerProfile", b =>
@@ -166,6 +201,12 @@ namespace EfCore2.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("AttendeeId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("EventId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Note")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -176,7 +217,26 @@ namespace EfCore2.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("AttendeeId");
+
+                    b.HasIndex("EventId");
+
                     b.ToTable("Registrations");
+                });
+
+            modelBuilder.Entity("AttendeeEvent", b =>
+                {
+                    b.HasOne("EfCore2.Attendee", null)
+                        .WithMany()
+                        .HasForeignKey("AttendeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("EfCore2.Event", null)
+                        .WithMany()
+                        .HasForeignKey("EventId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("EfCore2.Attendee", b =>
@@ -225,6 +285,34 @@ namespace EfCore2.Migrations
                     b.Navigation("Attendee");
                 });
 
+            modelBuilder.Entity("EfCore2.Event", b =>
+                {
+                    b.HasOne("EfCore2.Event", "ParentEvent")
+                        .WithMany("Sessions")
+                        .HasForeignKey("ParentEventId");
+
+                    b.Navigation("ParentEvent");
+                });
+
+            modelBuilder.Entity("EfCore2.OrganizerEvents", b =>
+                {
+                    b.HasOne("EfCore2.Event", "Event")
+                        .WithOne("OrganizerEvents")
+                        .HasForeignKey("EfCore2.OrganizerEvents", "EventId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("EfCore2.Organizer", "Organizer")
+                        .WithMany("OrganizerEvents")
+                        .HasForeignKey("OrganizerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Event");
+
+                    b.Navigation("Organizer");
+                });
+
             modelBuilder.Entity("EfCore2.OrganizerProfile", b =>
                 {
                     b.HasOne("EfCore2.Organizer", "Organizer")
@@ -236,13 +324,45 @@ namespace EfCore2.Migrations
                     b.Navigation("Organizer");
                 });
 
+            modelBuilder.Entity("EfCore2.Registration", b =>
+                {
+                    b.HasOne("EfCore2.Attendee", "Attendee")
+                        .WithMany("Registrations")
+                        .HasForeignKey("AttendeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("EfCore2.Event", "Event")
+                        .WithMany("registrations")
+                        .HasForeignKey("EventId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Attendee");
+
+                    b.Navigation("Event");
+                });
+
             modelBuilder.Entity("EfCore2.Attendee", b =>
                 {
                     b.Navigation("Badge");
+
+                    b.Navigation("Registrations");
+                });
+
+            modelBuilder.Entity("EfCore2.Event", b =>
+                {
+                    b.Navigation("OrganizerEvents");
+
+                    b.Navigation("Sessions");
+
+                    b.Navigation("registrations");
                 });
 
             modelBuilder.Entity("EfCore2.Organizer", b =>
                 {
+                    b.Navigation("OrganizerEvents");
+
                     b.Navigation("Profile")
                         .IsRequired();
                 });

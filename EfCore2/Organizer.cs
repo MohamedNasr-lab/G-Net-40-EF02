@@ -14,5 +14,12 @@ namespace EfCore2
         public string? CompanyName {  get; set; }
 
         public OrganizerProfile Profile { get; set; }
+
+        public ICollection<OrganizerEvents> OrganizerEvents { get; set; }=new HashSet<OrganizerEvents>();
+
+
+
+
+        
     }
 }
